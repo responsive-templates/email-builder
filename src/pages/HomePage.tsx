@@ -356,6 +356,70 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
       </section>
+
+      {/* Blocks & Export Reference */}
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-8 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-6 almanac-sheet border-x border-rule p-6 sm:p-8">
+            <h2 className="font-display font-semibold text-2xl text-ink pb-3 mb-4 border-b-2 border-ink">
+              Editor blocks and layout controls
+            </h2>
+            <p className="text-sm text-ink-2 leading-relaxed mb-4">
+              Drag blocks from the left palette onto the canvas or click any item to append it to
+              your email. Click headings, paragraphs, buttons, headers, or footers directly in the
+              preview to edit copy inline, then adjust typography, colors, alignment, and padding in
+              the right inspector.
+            </p>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-ink-2 border-t border-rule pt-4">
+              <li>Heading (H1, H2, H3)</li>
+              <li>Text paragraph</li>
+              <li>Image and brand logo</li>
+              <li>Call-to-action button</li>
+              <li>2-column layout</li>
+              <li>3-column layout</li>
+              <li>Divider and spacer</li>
+              <li>Social media icons</li>
+              <li>Header navigation</li>
+              <li>Unsubscribe footer</li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-6 almanac-sheet border-x border-rule p-6 sm:p-8">
+            <h2 className="font-display font-semibold text-2xl text-ink pb-3 mb-4 border-b-2 border-ink">
+              Frequently asked questions
+            </h2>
+            <dl className="divide-y divide-rule text-sm">
+              <div className="py-3 first:pt-0">
+                <dt className="font-display font-semibold text-ink">
+                  Do I need an account to export HTML?
+                </dt>
+                <dd className="text-ink-2 mt-1 leading-relaxed">
+                  No. Open the editor, customize a template or start from scratch, and download your
+                  .html file or copy the code directly to your clipboard.
+                </dd>
+              </div>
+              <div className="py-3">
+                <dt className="font-display font-semibold text-ink">
+                  How are drafts saved without a backend?
+                </dt>
+                <dd className="text-ink-2 mt-1 leading-relaxed">
+                  Your active email auto-saves to browser localStorage after every edit. You can also
+                  export a portable JSON file and re-import it later on another device.
+                </dd>
+              </div>
+              <div className="py-3 last:pb-0">
+                <dt className="font-display font-semibold text-ink">
+                  Where can I send the exported HTML?
+                </dt>
+                <dd className="text-ink-2 mt-1 leading-relaxed">
+                  The compiled XHTML uses table layouts and inline styles, so it works in Mailchimp,
+                  SendGrid, Postmark, Resend, Customer.io, and custom SMTP servers.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

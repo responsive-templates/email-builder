@@ -1,13 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const SSR_DIR = path.resolve(process.cwd(), 'dist-ssr');
 const BASE_URL = 'https://responsive-templates.github.io/email-builder';
 const TEMPLATES_PATH = path.resolve(process.cwd(), 'src/templates/templates.json');
 
 const templates = JSON.parse(fs.readFileSync(TEMPLATES_PATH, 'utf8'));
-
 const baseHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+
+const ssrEntryUrl = pathToFileURL(path.join(SSR_DIR, 'entry-server.js')).href;
+const { renderRoute } = await import(ssrEntryUrl);
 
 const staticRoutes = [
   {
@@ -183,8 +187,33 @@ function buildHtmlForRoute(entry) {
     `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
   );
 
-  const noscriptBlock = `<noscript><main style="max-width:800px;margin:40px auto;font-family:sans-serif;padding:0 16px;"><h1>${escapeAttr(entry.h1)}</h1><p>${escapeAttr(entry.body)}</p></main></noscript>`;
-  html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptBlock}`);
+  const jsonLd =
+    entry.route === '/'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: 'Free Email Builder',
+          applicationCategory: 'DesignApplication',
+          operatingSystem: 'Web',
+          url: canonicalUrl,
+          description: entry.description,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: entry.title,
+          url: canonicalUrl,
+          description: entry.description,
+        };
+
+  html = html.replace(
+    '</head>',
+    `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n  </head>`,
+  );
+
+  const ssrMarkup = entry.indexable ? renderRoute(entry.route) : '';
+  html = html.replace('<div id="root"></div>', `<div id="root">${ssrMarkup}</div>`);
 
   return html;
 }
@@ -196,6 +225,9 @@ for (const entry of staticRoutes) {
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, html);
 }
+
+// Clean up temporary SSR bundle
+fs.rmSync(SSR_DIR, { recursive: true, force: true });
 
 // 404 fallback
 fs.copyFileSync(path.join(DIST_DIR, 'index.html'), path.join(DIST_DIR, '404.html'));

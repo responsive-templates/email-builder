@@ -19,11 +19,20 @@ function normalizePath(p: string): string {
   return p.endsWith('/') ? p : `${p}/`;
 }
 
-export const App: React.FC = () => {
-  const [path, setPath] = useState<string>(() =>
-    normalizePath(stripBasePath(window.location.pathname)),
-  );
+interface AppProps {
+  initialPath?: string;
+}
+
+export const App: React.FC<AppProps> = ({ initialPath }) => {
+  const [path, setPath] = useState<string>(() => {
+    if (initialPath) return normalizePath(initialPath);
+    if (typeof window !== 'undefined') {
+      return normalizePath(stripBasePath(window.location.pathname));
+    }
+    return '/';
+  });
   const [editorInitialDoc, setEditorInitialDoc] = useState<EmailDocument | null>(() => {
+    if (typeof window === 'undefined') return null;
     const params = new URLSearchParams(window.location.search);
     const tplSlug = params.get('template');
     if (tplSlug) {
